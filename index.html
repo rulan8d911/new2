@@ -1,0 +1,1792 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Кітап оқиық — Электрон кітапхана</title>
+  <meta name="description" content="Кітап оқиық — колледж кітапханасының электрон нұсқасы. Каталог, іздеу және онлайн оқу." />
+  <style>
+    /* Стили остаются без изменений */
+    :root {
+      --bg: #f6f9fb;
+      --card: #ffffff;
+      --accent: #0b6b6f;
+      --accent-hover: #094c4f;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --muted: #6b7280;
+      --muted-light: #9ca3af;
+      --radius: 12px;
+      --shadow: 0 6px 18px rgba(11,107,111,0.08);
+      --transition: all 0.2s ease-in-out;
+    }
+    
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: var(--bg);
+      color: #0f172a;
+      line-height: 1.5;
+    }
+    
+    header {
+      background: linear-gradient(90deg, #0b6b6f 0%, #0f9aa0 100%);
+      color: white;
+      padding: 28px 20px;
+      box-shadow: 0 2px 10px rgba(11,107,111,0.2);
+    }
+    
+    .container {
+      max-width: 1100px;
+      margin: 18px auto;
+      padding: 0 18px;
+    }
+    
+    h1 { margin: 0; font-size: 28px; font-weight: 700; }
+    
+    .lead {
+      margin: 6px 0 0;
+      opacity: 0.95;
+      font-size: 16px;
+    }
+    
+    .topbar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-top: 18px;
+    }
+    
+    .search { flex: 1; display: flex; }
+    
+    input[type="search"], input[type="text"], input[type="number"], textarea {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(15,23,42,0.06);
+      font-size: 15px;
+      transition: var(--transition);
+      font-family: inherit;
+    }
+    
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(11,107,111,0.1);
+    }
+    
+    select {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(15,23,42,0.06);
+      background: white;
+      cursor: pointer;
+      transition: var(--transition);
+      width: 100%;
+      font-size: 15px;
+    }
+    
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+      flex-wrap: wrap;
+    }
+    
+    .btn {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 0;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      transition: var(--transition);
+      text-align: center;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .btn.primary {
+      background: var(--accent);
+      color: white;
+    }
+    
+    .btn.primary:hover {
+      background: var(--accent-hover);
+    }
+    
+    .btn.secondary {
+      background: rgba(11,107,111,0.06);
+      color: var(--accent);
+    }
+    
+    .btn.secondary:hover {
+      background: rgba(11,107,111,0.12);
+    }
+    
+    .btn.danger {
+      background: rgba(220,38,38,0.06);
+      color: var(--danger);
+    }
+    
+    .btn.danger:hover {
+      background: rgba(220,38,38,0.12);
+    }
+    
+    main { margin-top: 18px; }
+    
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    
+    .card {
+      background: var(--card);
+      padding: 14px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      min-height: 160px;
+      transition: var(--transition);
+      position: relative;
+    }
+    
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(11,107,111,0.12);
+    }
+    
+    .card-type {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--accent);
+      color: white;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 10px;
+      font-weight: 600;
+    }
+    
+    .meta {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      white-space: normal;
+      word-wrap: break-word;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      line-height: 1.4;
+    }
+    
+    .title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 16px;
+      line-height: 1.3;
+    }
+    
+    .actions {
+      margin-top: auto;
+      display: flex;
+      gap: 8px;
+    }
+    
+    footer {
+      padding: 28px 0;
+      text-align: center;
+      color: var(--muted);
+      margin-top: 40px;
+      border-top: 1px solid rgba(0,0,0,0.05);
+    }
+    
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2,6,23,0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+      backdrop-filter: blur(2px);
+    }
+    
+    .modal {
+      background: white;
+      border-radius: 12px;
+      max-width: 900px;
+      width: 100%;
+      max-height: 90vh;
+      overflow: auto;
+      padding: 18px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+      animation: modalFadeIn 0.2s ease-out;
+    }
+    
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    
+    .modal .close {
+      float: right;
+      background: none;
+      border: 0;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 4px;
+      transition: var(--transition);
+    }
+    
+    .modal .close:hover {
+      background: rgba(0,0,0,0.05);
+    }
+    
+    .book-content {
+      white-space: pre-wrap;
+      line-height: 1.6;
+      padding: 8px 0;
+    }
+    
+    .pdf-viewer {
+      width: 100%;
+      height: 500px;
+      border: none;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    
+    .stats {
+      display: flex;
+      gap: 12px;
+      margin: 12px 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+    }
+    
+    .empty-state svg {
+      width: 64px;
+      height: 64px;
+      margin-bottom: 12px;
+      opacity: 0.5;
+    }
+    
+    /* Форма добавления книг */
+    .form-group {
+      margin-bottom: 15px;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    
+    .file-upload {
+      border: 2px dashed #d1d5db;
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      transition: var(--transition);
+      cursor: pointer;
+    }
+    
+    .file-upload:hover {
+      border-color: var(--accent);
+      background: rgba(11,107,111,0.02);
+    }
+    
+    .file-upload.dragover {
+      border-color: var(--accent);
+      background: rgba(11,107,111,0.05);
+    }
+    
+    .upload-icon {
+      font-size: 24px;
+      margin-bottom: 8px;
+      color: var(--muted);
+    }
+    
+    .uploaded-files {
+      margin-top: 10px;
+    }
+    
+    .uploaded-file {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px;
+      background: #f3f4f6;
+      border-radius: 6px;
+      margin-bottom: 5px;
+    }
+    
+    .file-info {
+      flex: 1;
+    }
+    
+    .file-name {
+      font-weight: 600;
+    }
+    
+    .file-size {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    
+    .file-remove {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      padding: 4px;
+    }
+    
+    .file-remove:hover {
+      color: #ef4444;
+    }
+    
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255,255,255,.3);
+      border-radius: 50%;
+      border-top-color: #fff;
+      animation: spin 1s ease-in-out infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    .batch-upload-info {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 8px;
+      padding: 12px;
+      margin: 10px 0;
+      font-size: 14px;
+    }
+    
+    /* Пагинация */
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 30px;
+      gap: 10px;
+    }
+    
+    .page-btn {
+      min-width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      border: 1px solid rgba(11,107,111,0.1);
+      background: white;
+      color: var(--accent);
+      cursor: pointer;
+      transition: var(--transition);
+      font-weight: 600;
+    }
+    
+    .page-btn:hover:not(:disabled) {
+      background: rgba(11,107,111,0.05);
+    }
+    
+    .page-btn.active {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    
+    .page-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    .page-info {
+      margin: 0 10px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    
+    @media (max-width: 520px) {
+      h1 { font-size: 20px; }
+      .topbar { flex-direction: column; align-items: stretch; }
+      .actions { flex-direction: column; }
+      .stats { flex-direction: column; gap: 6px; }
+      .header-actions { flex-direction: column; }
+      .pagination { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>Кітап оқиық</h1>
+      <p class="lead">Электрон кітапхана — каталог, іздеу және онлайн оқу. Барлық деректер сіздің браузеріңізде сақталады.</p>
+      <div class="topbar">
+        <div class="search">
+          <input id="searchInput" type="search" placeholder="Кітап, автор немесе жанр бойынша іздеу" aria-label="Іздеу">
+        </div>
+        <select id="filterGenre" aria-label="Жанр бойынша сүзгілеу">
+          <option value="">Барлығы жанрлар</option>
+        </select>
+        <select id="sortBy" aria-label="Сұрыптау">
+          <option value="title">А-Я бойынша</option>
+          <option value="author">Автор бойынша</option>
+          <option value="year">Жыл бойынша</option>
+        </select>
+      </div>
+      <div class="header-actions">
+        <button class="btn primary" id="addBookBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+          </svg>
+          Кітап қосу
+        </button>
+        <button class="btn secondary" id="batchUploadBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+          </svg>
+          Пакеттік жүктеу
+        </button>
+        <button class="btn secondary" id="exportBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          Экспорттау
+        </button>
+        <button class="btn secondary" id="importBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10"/>
+          </svg>
+          Импорттау
+        </button>
+        <button class="btn danger" id="clearAllBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+          </svg>
+          Барлығын жою
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section>
+      <div id="stats" class="stats" aria-live="polite"></div>
+      <div id="catalog" class="grid" aria-live="polite"></div>
+      <div id="pagination" class="pagination" style="display: none;"></div>
+    </section>
+  </main>
+
+  <!-- Модальное окно для чтения -->
+  <div class="modal-backdrop" id="modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="close" id="closeBtn" aria-label="Жабу">✕</button>
+      <h2 id="modalTitle"></h2>
+      <p class="meta" id="modalMeta"></p>
+      <div id="readerArea"></div>
+      <div style="margin-top:12px;text-align:right">
+        <button class="btn secondary" id="downloadBtn">Жүктеп алу</button>
+        <button class="btn primary" id="closeBtn2">Жабу</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно для добавления книг -->
+  <div class="modal-backdrop" id="addBookModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="addBookTitle">
+      <button class="close" id="closeAddBookBtn" aria-label="Жабу">✕</button>
+      <h2 id="addBookTitle">Жаңа кітап қосу</h2>
+      
+      <form id="addBookForm">
+        <div class="form-group">
+          <label for="bookTitle">Кітап атауы *</label>
+          <input type="text" id="bookTitle" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="bookAuthor">Автор</label>
+          <input type="text" id="bookAuthor" placeholder="Авторды енгізіңіз (міндетті емес)">
+        </div>
+        
+        <div class="form-group">
+          <label for="bookGenre">Жанр *</label>
+          <select id="bookGenre" required>
+            <option value="">Жанрды таңдаңыз</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="bookYear">Жылы *</label>
+          <input type="number" id="bookYear" min="1000" max="2030" value="2024" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="bookType">Кітап түрі *</label>
+          <select id="bookType" required>
+            <option value="text">Мәтін</option>
+            <option value="pdf">PDF файл</option>
+          </select>
+        </div>
+        
+        <div class="form-group" id="textContentGroup">
+          <label for="bookContent">Мәтін мазмұны</label>
+          <textarea id="bookContent" rows="6" style="width:100%; padding:10px; border-radius:8px; border:1px solid rgba(15,23,42,0.06);"></textarea>
+        </div>
+        
+        <div class="form-group" id="pdfUploadGroup" style="display:none">
+          <label>PDF файл жүктеу</label>
+          <div class="file-upload" id="pdfDropZone">
+            <div class="upload-icon">📄</div>
+            <div>PDF файлды осы жерге тартып апарыңыз немесе</div>
+            <button type="button" class="btn secondary" id="browsePdfBtn" style="margin-top:8px">
+              Файлды таңдау
+            </button>
+            <input type="file" id="pdfFile" accept=".pdf" style="display:none">
+          </div>
+          <div class="uploaded-files" id="uploadedFiles"></div>
+        </div>
+        
+        <div style="margin-top:20px; text-align:right">
+          <button type="button" class="btn secondary" id="cancelAddBookBtn">Бас тарту</button>
+          <button type="submit" class="btn primary" id="submitBtn">
+            Кітапты қосу
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Модальное окно для пакетной загрузки -->
+  <div class="modal-backdrop" id="batchUploadModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="batchUploadTitle">
+      <button class="close" id="closeBatchUploadBtn" aria-label="Жабу">✕</button>
+      <h2 id="batchUploadTitle">Пакеттік PDF жүктеу</h2>
+      
+      <div class="batch-upload-info">
+        <p><strong>Мәлімет:</strong> Бірнеше PDF файлдарды бірден жүктеуге болады. Әрбір файл жеке кітап ретінде қосылады.</p>
+        <p>Кітап атауы файл аты бойынша автоматты түрде белгіленеді.</p>
+      </div>
+      
+      <div class="form-group">
+        <label>PDF файлдарды таңдау</label>
+        <div class="file-upload" id="batchDropZone">
+          <div class="upload-icon">📚</div>
+          <div>Бірнеше PDF файлдарды осы жерге тартып апарыңыз немесе</div>
+          <button type="button" class="btn secondary" id="browseBatchBtn" style="margin-top:8px">
+            Файлдарды таңдау
+          </button>
+          <input type="file" id="batchFiles" accept=".pdf" multiple style="display:none">
+        </div>
+        <div class="uploaded-files" id="batchUploadedFiles"></div>
+      </div>
+      
+      <div class="form-group">
+        <label for="batchGenre">Жанр (барлық кітаптар үшін)</label>
+        <select id="batchGenre">
+          <option value="">Жанрды таңдаңыз</option>
+        </select>
+      </div>
+      
+      <div style="margin-top:20px; text-align:right">
+        <button type="button" class="btn secondary" id="cancelBatchUploadBtn">Бас тарту</button>
+        <button type="button" class="btn primary" id="submitBatchBtn">
+          Барлығын қосу
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Скрытый input для импорта -->
+  <input type="file" id="importFile" accept=".json" style="display: none">
+
+  <footer>
+    <div class="container">
+      <small>© Кітап оқиық — колледж кітапханасының электрондық жүйесі. Барлық деректер сіздің браузеріңізде сақталады.</small>
+    </div>
+  </footer>
+
+  <script>
+    // ---------------------------
+    // Предопределенные жанры
+    // ---------------------------
+    const PREDEFINED_GENRES = [
+      '08410100 - Ветеринария',
+      '07161300 - Автомобиль көлігіне техникалық қызмет көрсету , жөндеу және пайдалану',
+      '06130100 - Бағдармалық қамтамасыз ету',
+      '04110100 - Есем және аудит', 
+      '07210100 - Ет және ет өнімдерін өндіру'
+    ];
+
+    // ---------------------------
+    // Пагинация
+    // ---------------------------
+    let currentPage = 1;
+    const booksPerPage = 12; // Книг на странице
+
+    // ---------------------------
+    // Инициализация IndexedDB
+    // ---------------------------
+    const DB_NAME = 'LibraryDB';
+    const DB_VERSION = 1;
+    const BOOKS_STORE = 'books';
+    const FILES_STORE = 'files';
+
+    let db = null;
+    let books = [];
+
+    // Инициализация базы данных
+    function initDB() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          db = request.result;
+          loadBooks().then(resolve).catch(reject);
+        };
+        
+        request.onupgradeneeded = (event) => {
+          const database = event.target.result;
+          
+          // Создаем хранилище для книг
+          if (!database.objectStoreNames.contains(BOOKS_STORE)) {
+            const booksStore = database.createObjectStore(BOOKS_STORE, { keyPath: 'id' });
+            booksStore.createIndex('title', 'title', { unique: false });
+            booksStore.createIndex('author', 'author', { unique: false });
+            booksStore.createIndex('genre', 'genre', { unique: false });
+          }
+          
+          // Создаем хранилище для файлов
+          if (!database.objectStoreNames.contains(FILES_STORE)) {
+            database.createObjectStore(FILES_STORE, { keyPath: 'id' });
+          }
+        };
+      });
+    }
+
+    // Загрузка книг из базы данных
+    function loadBooks() {
+      return new Promise((resolve, reject) => {
+        if (!db) {
+          reject(new Error('Database not initialized'));
+          return;
+        }
+        
+        const transaction = db.transaction([BOOKS_STORE], 'readonly');
+        const store = transaction.objectStore(BOOKS_STORE);
+        const request = store.getAll();
+        
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          books = request.result;
+          resolve(books);
+        };
+      });
+    }
+
+    // Сохранение книги в базу данных
+    function saveBook(book) {
+      return new Promise((resolve, reject) => {
+        if (!db) {
+          reject(new Error('Database not initialized'));
+          return;
+        }
+        
+        const transaction = db.transaction([BOOKS_STORE], 'readwrite');
+        const store = transaction.objectStore(BOOKS_STORE);
+        const request = store.put(book);
+        
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          // Обновляем локальный массив книг
+          const index = books.findIndex(b => b.id === book.id);
+          if (index !== -1) {
+            books[index] = book;
+          } else {
+            books.push(book);
+          }
+          resolve(book);
+        };
+      });
+    }
+
+    // Удаление книги из базы данных
+    function deleteBookFromDB(id) {
+      return new Promise((resolve, reject) => {
+        if (!db) {
+          reject(new Error('Database not initialized'));
+          return;
+        }
+        
+        const transaction = db.transaction([BOOKS_STORE], 'readwrite');
+        const store = transaction.objectStore(BOOKS_STORE);
+        const request = store.delete(id);
+        
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          books = books.filter(book => book.id !== id);
+          resolve();
+        };
+      });
+    }
+
+    // Сохранение файла в базу данных
+    function saveFile(id, file) {
+      return new Promise((resolve, reject) => {
+        if (!db) {
+          reject(new Error('Database not initialized'));
+          return;
+        }
+        
+        const transaction = db.transaction([FILES_STORE], 'readwrite');
+        const store = transaction.objectStore(FILES_STORE);
+        const request = store.put({ id, file });
+        
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => resolve();
+      });
+    }
+
+    // Получение файла из базы данных
+    function getFile(id) {
+      return new Promise((resolve, reject) => {
+        if (!db) {
+          reject(new Error('Database not initialized'));
+          return;
+        }
+        
+        const transaction = db.transaction([FILES_STORE], 'readonly');
+        const store = transaction.objectStore(FILES_STORE);
+        const request = store.get(id);
+        
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          if (request.result) {
+            resolve(request.result.file);
+          } else {
+            resolve(null);
+          }
+        };
+      });
+    }
+
+    // Удаление файла из базы данных
+    function deleteFileFromDB(id) {
+      return new Promise((resolve, reject) => {
+        if (!db) {
+          reject(new Error('Database not initialized'));
+          return;
+        }
+        
+        const transaction = db.transaction([FILES_STORE], 'readwrite');
+        const store = transaction.objectStore(FILES_STORE);
+        const request = store.delete(id);
+        
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => resolve();
+      });
+    }
+
+    // Функция для очистки всей базы данных
+    async function clearAllData() {
+      if (!confirm('Барлық кітаптарды жойғыңыз келе ме? Бұл әрекетті болдырмау мүмкін емес!')) {
+        return;
+      }
+
+      try {
+        // Закрываем текущее соединение с базой данных
+        if (db) {
+          db.close();
+        }
+
+        // Удаляем всю базу данных
+        const deleteRequest = indexedDB.deleteDatabase(DB_NAME);
+        
+        deleteRequest.onerror = () => {
+          throw new Error('Базаны жою кезінде қате орын алды');
+        };
+        
+        deleteRequest.onsuccess = () => {
+          // Перезагружаем страницу для обновления состояния
+          location.reload();
+        };
+        
+      } catch (error) {
+        console.error('Error clearing data:', error);
+        alert('Деректерді жою кезінде қате орын алды: ' + error.message);
+      }
+    }
+
+    // Функция для импорта данных
+    function importData() {
+      const importFileInput = document.getElementById('importFile');
+      importFileInput.click();
+      
+      importFileInput.onchange = async function(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          
+          if (!Array.isArray(data)) {
+            throw new Error('Файл форматы дұрыс емес');
+          }
+          
+          let importedCount = 0;
+          let errorCount = 0;
+          
+          for (const bookData of data) {
+            try {
+              // Проверяем, есть ли уже такая книга
+              const existingBook = books.find(b => 
+                b.title === bookData.title && b.author === bookData.author
+              );
+              
+              if (existingBook) {
+                console.log(`Книга "${bookData.title}" уже существует, пропускаем`);
+                continue;
+              }
+              
+              const bookId = Date.now() + Math.random();
+              
+              // Создаем новую книгу
+              const newBook = {
+                id: bookId,
+                title: bookData.title,
+                author: bookData.author || '',
+                genre: bookData.genre || '08410100 - Ветеринария',
+                year: bookData.year || new Date().getFullYear(),
+                type: bookData.type || 'text',
+                content: bookData.content || '',
+                fileName: bookData.fileName || '',
+                fileSize: bookData.fileSize || 0
+              };
+              
+              await saveBook(newBook);
+              importedCount++;
+              
+            } catch (error) {
+              console.error('Ошибка импорта книги:', error);
+              errorCount++;
+            }
+          }
+          
+          renderGenres();
+          renderCatalog();
+          
+          let message = `${importedCount} кітап сәтті импортталды!`;
+          if (errorCount > 0) {
+            message += ` ${errorCount} кітап импорттау кезінде қате орын алды.`;
+          }
+          alert(message);
+          
+        } catch (error) {
+          console.error('Ошибка импорта:', error);
+          alert('Импорт кезінде қате орын алды: ' + error.message);
+        }
+        
+        // Сбрасываем input
+        importFileInput.value = '';
+      };
+    }
+
+    // DOM элементтері
+    const catalogEl = document.getElementById('catalog');
+    const filterGenre = document.getElementById('filterGenre');
+    const searchInput = document.getElementById('searchInput');
+    const sortBy = document.getElementById('sortBy');
+    const statsEl = document.getElementById('stats');
+    const addBookBtn = document.getElementById('addBookBtn');
+    const batchUploadBtn = document.getElementById('batchUploadBtn');
+    const exportBtn = document.getElementById('exportBtn');
+    const importBtn = document.getElementById('importBtn');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+    const submitBtn = document.getElementById('submitBtn');
+    const paginationEl = document.getElementById('pagination');
+
+    // Жанр селекторын инициализациялау
+    function initGenreSelect() {
+      const genreSelect = document.getElementById('bookGenre');
+      const batchGenreSelect = document.getElementById('batchGenre');
+      
+      genreSelect.innerHTML = '<option value="">Жанрды таңдаңыз</option>';
+      batchGenreSelect.innerHTML = '<option value="">Жанрды таңдаңыз</option>';
+      
+      PREDEFINED_GENRES.forEach(genre => {
+        const option = document.createElement('option');
+        option.value = genre;
+        option.textContent = genre;
+        genreSelect.appendChild(option);
+        
+        const batchOption = option.cloneNode(true);
+        batchGenreSelect.appendChild(batchOption);
+      });
+    }
+
+    // Жанрларды рендерлеу
+    function renderGenres() {
+      const allGenres = [...PREDEFINED_GENRES];
+      
+      // Сүзгі үшін
+      filterGenre.innerHTML = '<option value="">Барлығы жанрлар</option>';
+      allGenres.forEach(g => {
+        const opt = document.createElement('option');
+        opt.value = g;
+        opt.textContent = g;
+        filterGenre.appendChild(opt);
+      });
+    }
+
+    // Статистиканы көрсету
+    function renderStats(filteredCount, totalPages) {
+      const pdfCount = books.filter(b => b.type === 'pdf').length;
+      const textCount = books.filter(b => b.type === 'text').length;
+      
+      // Жанрлар бойынша статистика
+      const genreStats = {};
+      books.forEach(book => {
+        genreStats[book.genre] = (genreStats[book.genre] || 0) + 1;
+      });
+      
+      const topGenres = Object.entries(genreStats)
+        .filter(([_, count]) => count > 0)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3)
+        .map(([genre, count]) => `${genre.split(' - ')[0]}: ${count}`)
+        .join(', ');
+      
+      let pageInfo = '';
+      if (totalPages > 1) {
+        pageInfo = ` | Бет: ${currentPage}/${totalPages}`;
+      }
+      
+      statsEl.innerHTML = `
+        <div class="stat-item">Барлығы: <strong>${books.length}</strong> кітап</div>
+        <div class="stat-item">PDF: <strong>${pdfCount}</strong></div>
+        <div class="stat-item">Мәтін: <strong>${textCount}</strong></div>
+        <div class="stat-item">Табылды: <strong>${filteredCount}</strong>${pageInfo}</div>
+        ${topGenres ? `<div class="stat-item">Көп жанрлар: ${topGenres}</div>` : ''}
+      `;
+    }
+
+    // Кітап карточкасын жасау
+    function createCard(book) {
+      const el = document.createElement('article');
+      el.className = 'card';
+      el.setAttribute('data-id', book.id);
+      
+      const typeBadge = book.type === 'pdf' ? '<div class="card-type">PDF</div>' : '';
+      const authorText = book.author ? `<div class="meta">${escapeHtml(book.author)}</div>` : '';
+      
+      // Сокращаем длинные названия жанров
+      let genreDisplay = book.genre;
+      if (genreDisplay.length > 50) {
+        genreDisplay = genreDisplay.substring(0, 47) + '...';
+      }
+      
+      el.innerHTML = `
+        ${typeBadge}
+        <div class="meta" title="${book.genre}">${genreDisplay} • ${book.year}</div>
+        <div class="title">${escapeHtml(book.title)}</div>
+        ${authorText}
+        <div class="actions">
+          <button class="btn primary" onclick="openReader(${book.id})">Оқу</button>
+          <button class="btn secondary" onclick="openInfo(${book.id})" aria-label="Ақпарат">Ақпарат</button>
+          <button class="btn danger" onclick="deleteBook(${book.id})" aria-label="Жою">Жою</button>
+        </div>
+      `;
+      
+      return el;
+    }
+
+    // HTML экранизациясы
+    function escapeHtml(s) {
+      if (typeof s !== 'string') return '';
+      return s.replace(/&/g, '&amp;')
+             .replace(/</g, '&lt;')
+             .replace(/>/g, '&gt;')
+             .replace(/"/g, '&quot;')
+             .replace(/'/g, '&#039;');
+    }
+
+    // Пагинацияны жасау
+    function renderPagination(totalPages) {
+      if (totalPages <= 1) {
+        paginationEl.style.display = 'none';
+        return;
+      }
+      
+      paginationEl.style.display = 'flex';
+      paginationEl.innerHTML = '';
+      
+      // Кнопка "Алдыңғы"
+      const prevBtn = document.createElement('button');
+      prevBtn.className = 'page-btn';
+      prevBtn.innerHTML = '←';
+      prevBtn.disabled = currentPage === 1;
+      prevBtn.addEventListener('click', () => {
+        if (currentPage > 1) {
+          currentPage--;
+          renderCatalog();
+        }
+      });
+      paginationEl.appendChild(prevBtn);
+      
+      // Бет нөмірлері
+      const pageInfo = document.createElement('span');
+      pageInfo.className = 'page-info';
+      pageInfo.textContent = `${currentPage} / ${totalPages}`;
+      paginationEl.appendChild(pageInfo);
+      
+      // Кнопка "Келесі"
+      const nextBtn = document.createElement('button');
+      nextBtn.className = 'page-btn';
+      nextBtn.innerHTML = '→';
+      nextBtn.disabled = currentPage === totalPages;
+      nextBtn.addEventListener('click', () => {
+        if (currentPage < totalPages) {
+          currentPage++;
+          renderCatalog();
+        }
+      });
+      paginationEl.appendChild(nextBtn);
+    }
+
+    // Каталогты рендерлеу
+    function renderCatalog() {
+      const q = searchInput.value.trim().toLowerCase();
+      const genre = filterGenre.value;
+      const sortKey = sortBy.value;
+      
+      // Сұрыптау
+      const sorted = [...books].sort((a, b) => {
+        if (sortKey === 'year') {
+          return b.year - a.year;
+        }
+        return a[sortKey].localeCompare(b[sortKey], 'kk');
+      });
+      
+      // Сүзгілеу
+      const filtered = sorted.filter(b => {
+        if (genre && b.genre !== genre) return false;
+        if (!q) return true;
+        
+        const searchText = (b.title + ' ' + (b.author || '') + ' ' + b.genre).toLowerCase();
+        return searchText.includes(q);
+      });
+      
+      // Пагинация
+      const totalPages = Math.ceil(filtered.length / booksPerPage);
+      const startIndex = (currentPage - 1) * booksPerPage;
+      const endIndex = startIndex + booksPerPage;
+      const pageBooks = filtered.slice(startIndex, endIndex);
+      
+      // Егер бет жоғары болса, бірінші бетке оралу
+      if (currentPage > totalPages && totalPages > 0) {
+        currentPage = totalPages;
+        return renderCatalog();
+      }
+      
+      // Статистика
+      renderStats(filtered.length, totalPages);
+      
+      // Нәтижелерді көрсету
+      catalogEl.innerHTML = '';
+      
+      if (pageBooks.length === 0) {
+        catalogEl.innerHTML = `
+          <div class="empty-state">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+            </svg>
+            <p>Кітап табылмады. Бағаны өзгертіп көріңіз немесе жаңа кітап қосыңыз.</p>
+          </div>
+        `;
+        paginationEl.style.display = 'none';
+        return;
+      }
+      
+      pageBooks.forEach(b => catalogEl.appendChild(createCard(b)));
+      
+      // Пагинацияны көрсету
+      renderPagination(totalPages);
+    }
+
+    // Кітапты жою
+    async function deleteBook(id) {
+      if (confirm('Бұл кітапты жойғыңыз келе ме?')) {
+        try {
+          const book = books.find(b => b.id == id);
+          
+          // Если это PDF, удаляем файл
+          if (book && book.type === 'pdf') {
+            await deleteFileFromDB(id);
+          }
+          
+          // Удаляем книгу
+          await deleteBookFromDB(id);
+          renderGenres();
+          
+          // Егер жойылған кітап соңғы бетте болса және бет бос болса, алдыңғы бетке өту
+          const totalPages = Math.ceil((books.length - 1) / booksPerPage);
+          if (currentPage > totalPages && totalPages > 0) {
+            currentPage = totalPages;
+          }
+          
+          renderCatalog();
+          
+          // Егер жойылған кітап ашық болса, модальды терезені жабу
+          if (modal.style.display === 'flex') {
+            hideModal();
+          }
+          
+          alert('Кітап сәтті жойылды!');
+        } catch (error) {
+          console.error('Error deleting book:', error);
+          alert('Кітапты жою кезінде қате орын алды');
+        }
+      }
+    }
+
+    // Модаль терезелер
+    const modal = document.getElementById('modal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalMeta = document.getElementById('modalMeta');
+    const readerArea = document.getElementById('readerArea');
+    const closeBtn = document.getElementById('closeBtn');
+    const closeBtn2 = document.getElementById('closeBtn2');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    const addBookModal = document.getElementById('addBookModal');
+    const closeAddBookBtn = document.getElementById('closeAddBookBtn');
+    const cancelAddBookBtn = document.getElementById('cancelAddBookBtn');
+    const addBookForm = document.getElementById('addBookForm');
+    const bookTypeSelect = document.getElementById('bookType');
+    const textContentGroup = document.getElementById('textContentGroup');
+    const pdfUploadGroup = document.getElementById('pdfUploadGroup');
+    const pdfDropZone = document.getElementById('pdfDropZone');
+    const browsePdfBtn = document.getElementById('browsePdfBtn');
+    const pdfFileInput = document.getElementById('pdfFile');
+    const uploadedFiles = document.getElementById('uploadedFiles');
+
+    const batchUploadModal = document.getElementById('batchUploadModal');
+    const closeBatchUploadBtn = document.getElementById('closeBatchUploadBtn');
+    const cancelBatchUploadBtn = document.getElementById('cancelBatchUploadBtn');
+    const batchDropZone = document.getElementById('batchDropZone');
+    const browseBatchBtn = document.getElementById('browseBatchBtn');
+    const batchFilesInput = document.getElementById('batchFiles');
+    const batchUploadedFiles = document.getElementById('batchUploadedFiles');
+    const batchGenreSelect = document.getElementById('batchGenre');
+    const submitBatchBtn = document.getElementById('submitBatchBtn');
+
+    let currentPdfFile = null;
+    let batchPdfFiles = [];
+
+    // Кітап түрі өзгергенде
+    bookTypeSelect.addEventListener('change', function() {
+      if (this.value === 'pdf') {
+        textContentGroup.style.display = 'none';
+        pdfUploadGroup.style.display = 'block';
+      } else {
+        textContentGroup.style.display = 'block';
+        pdfUploadGroup.style.display = 'none';
+      }
+    });
+
+    // PDF жүктеу функциялары (одиночная загрузка)
+    browsePdfBtn.addEventListener('click', () => pdfFileInput.click());
+
+    pdfFileInput.addEventListener('change', handleFileSelect);
+
+    // Файлды тарту арқылы жүктеу (одиночная загрузка)
+    pdfDropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      pdfDropZone.classList.add('dragover');
+    });
+
+    pdfDropZone.addEventListener('dragleave', () => {
+      pdfDropZone.classList.remove('dragover');
+    });
+
+    pdfDropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      pdfDropZone.classList.remove('dragover');
+      
+      const files = e.dataTransfer.files;
+      if (files.length > 0 && files[0].type === 'application/pdf') {
+        handleFile(files[0]);
+      } else {
+        alert('Тек PDF файлдарды жүктеуге болады');
+      }
+    });
+
+    function handleFileSelect(e) {
+      const file = e.target.files[0];
+      if (file && file.type === 'application/pdf') {
+        handleFile(file);
+      } else {
+        alert('Тек PDF файлдарды жүктеуге болады');
+      }
+    }
+
+    function handleFile(file) {
+      currentPdfFile = file;
+      
+      // Автоматическое заполнение названия книги из имени файла
+      let fileNameWithoutExt = file.name.replace(/\.pdf$/i, '').replace(/_/g, ' ');
+      
+      // Заполняем поле названия книги
+      document.getElementById('bookTitle').value = fileNameWithoutExt;
+      
+      uploadedFiles.innerHTML = `
+        <div class="uploaded-file">
+          <div class="file-info">
+            <div class="file-name">${file.name}</div>
+            <div class="file-size">${(file.size / 1024 / 1024).toFixed(2)} MB</div>
+          </div>
+          <button type="button" class="file-remove" onclick="removePdfFile()">×</button>
+        </div>
+      `;
+    }
+
+    function removePdfFile() {
+      currentPdfFile = null;
+      uploadedFiles.innerHTML = '';
+      pdfFileInput.value = '';
+    }
+
+    // Пакетная загрузка файлов
+    browseBatchBtn.addEventListener('click', () => batchFilesInput.click());
+
+    batchFilesInput.addEventListener('change', handleBatchFileSelect);
+
+    // Перетаскивание для пакетной загрузки
+    batchDropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      batchDropZone.classList.add('dragover');
+    });
+
+    batchDropZone.addEventListener('dragleave', () => {
+      batchDropZone.classList.remove('dragover');
+    });
+
+    batchDropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      batchDropZone.classList.remove('dragover');
+      
+      const files = Array.from(e.dataTransfer.files).filter(file => file.type === 'application/pdf');
+      if (files.length > 0) {
+        handleBatchFiles(files);
+      } else {
+        alert('Тек PDF файлдарды жүктеуге болады');
+      }
+    });
+
+    function handleBatchFileSelect(e) {
+      const files = Array.from(e.target.files).filter(file => file.type === 'application/pdf');
+      if (files.length > 0) {
+        handleBatchFiles(files);
+      } else {
+        alert('Тек PDF файлдарды жүктеуге болады');
+      }
+    }
+
+    function handleBatchFiles(files) {
+      batchPdfFiles = files;
+      
+      batchUploadedFiles.innerHTML = '';
+      files.forEach((file, index) => {
+        const fileElement = document.createElement('div');
+        fileElement.className = 'uploaded-file';
+        fileElement.innerHTML = `
+          <div class="file-info">
+            <div class="file-name">${file.name}</div>
+            <div class="file-size">${(file.size / 1024 / 1024).toFixed(2)} MB</div>
+          </div>
+          <button type="button" class="file-remove" onclick="removeBatchFile(${index})">×</button>
+        `;
+        batchUploadedFiles.appendChild(fileElement);
+      });
+      
+      // Показываем сообщение о том, сколько файлов загружено
+      if (files.length > 0) {
+        alert(`${files.length} PDF файл жүктелді. Кітап атаулары файл атауларынан алынады.`);
+      }
+    }
+
+    function removeBatchFile(index) {
+      batchPdfFiles.splice(index, 1);
+      // Перерисовываем список файлов
+      handleBatchFiles(batchPdfFiles);
+    }
+
+    // Пакетное сохранение книг
+    submitBatchBtn.addEventListener('click', async function() {
+      if (batchPdfFiles.length === 0) {
+        alert('Кем дегенде бір PDF файлды таңдаңыз');
+        return;
+      }
+
+      const selectedGenre = batchGenreSelect.value || '08410100 - Ветеринария';
+      const originalText = submitBatchBtn.innerHTML;
+      submitBatchBtn.innerHTML = '<div class="loading"></div> Жүктелуде...';
+      submitBatchBtn.disabled = true;
+
+      let successCount = 0;
+      let errorCount = 0;
+
+      try {
+        for (const file of batchPdfFiles) {
+          try {
+            // Проверяем, есть ли уже книга с таким именем файла
+            const existingBook = books.find(b => b.fileName === file.name);
+            if (existingBook) {
+              console.log(`Книга "${file.name}" уже существует, пропускаем`);
+              continue;
+            }
+
+            const bookId = Date.now() + Math.random();
+
+            // Сохраняем файл в IndexedDB
+            await saveFile(bookId, file);
+
+            // Создаем название книги из имени файла (без расширения .pdf)
+            const title = file.name.replace(/\.pdf$/i, '').replace(/_/g, ' ');
+
+            const newBook = {
+              id: bookId,
+              title: title,
+              author: '',
+              genre: selectedGenre,
+              year: new Date().getFullYear(),
+              type: 'pdf',
+              fileName: file.name,
+              fileSize: file.size
+            };
+
+            await saveBook(newBook);
+            successCount++;
+            console.log(`Загружена книга: ${title}`);
+          } catch (error) {
+            console.error(`Ошибка загрузки файла ${file.name}:`, error);
+            errorCount++;
+          }
+        }
+
+        renderGenres();
+        
+        // Соңғы бетке өту
+        const totalBooks = books.length + successCount;
+        const totalPages = Math.ceil(totalBooks / booksPerPage);
+        currentPage = totalPages;
+        
+        renderCatalog();
+        hideBatchUploadModal();
+        resetBatchUploadForm();
+
+        let message = `${successCount} кітап сәтті қосылды!`;
+        if (errorCount > 0) {
+          message += ` ${errorCount} кітап қосылу кезінде қате орын алды.`;
+        }
+        alert(message);
+
+      } catch (error) {
+        console.error('Error in batch upload:', error);
+        alert('Пакеттік жүктеу кезінде қате орын алды: ' + error.message);
+      } finally {
+        submitBatchBtn.innerHTML = originalText;
+        submitBatchBtn.disabled = false;
+      }
+    });
+
+    function resetBatchUploadForm() {
+      batchPdfFiles = [];
+      batchUploadedFiles.innerHTML = '';
+      batchFilesInput.value = '';
+      batchGenreSelect.value = '';
+    }
+
+    // Жаңа кітап қосу
+    addBookForm.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const title = document.getElementById('bookTitle').value;
+      const author = document.getElementById('bookAuthor').value;
+      const genre = document.getElementById('bookGenre').value;
+      const year = parseInt(document.getElementById('bookYear').value);
+      const type = document.getElementById('bookType').value;
+      
+      // Показываем индикатор загрузки
+      const originalText = submitBtn.innerHTML;
+      submitBtn.innerHTML = '<div class="loading"></div> Жүктелуде...';
+      submitBtn.disabled = true;
+      
+      try {
+        const bookId = Date.now();
+        
+        if (type === 'text') {
+          const content = document.getElementById('bookContent').value;
+          if (!content.trim()) {
+            alert('Мәтін мазмұнын енгізіңіз');
+            return;
+          }
+          
+          const newBook = {
+            id: bookId,
+            title,
+            author: author || '',
+            genre,
+            year,
+            type,
+            content
+          };
+          
+          await saveBook(newBook);
+          
+        } else if (type === 'pdf') {
+          if (!currentPdfFile) {
+            alert('PDF файлды жүктеңіз');
+            return;
+          }
+
+          // Сохраняем файл в IndexedDB
+          await saveFile(bookId, currentPdfFile);
+          
+          const newBook = {
+            id: bookId,
+            title,
+            author: author || '',
+            genre,
+            year,
+            type: 'pdf',
+            fileName: currentPdfFile.name,
+            fileSize: currentPdfFile.size
+          };
+          
+          await saveBook(newBook);
+        }
+        
+        renderGenres();
+        
+        // Соңғы бетке өту
+        const totalPages = Math.ceil((books.length + 1) / booksPerPage);
+        currentPage = totalPages;
+        
+        renderCatalog();
+        hideAddBookModal();
+        resetAddBookForm();
+        
+        alert('Кітап сәтті қосылды!');
+        
+      } catch (error) {
+        console.error('Error adding book:', error);
+        alert('Кітап қосу кезінде қате орын алды: ' + error.message);
+      } finally {
+        // Восстанавливаем кнопку
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+      }
+    });
+
+    function resetAddBookForm() {
+      addBookForm.reset();
+      currentPdfFile = null;
+      uploadedFiles.innerHTML = '';
+      textContentGroup.style.display = 'block';
+      pdfUploadGroup.style.display = 'none';
+    }
+
+    // Модаль терезені көрсету/жабу
+    function showModal() {
+      modal.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    }
+
+    function hideModal() {
+      modal.style.display = 'none';
+      document.body.style.overflow = 'auto';
+    }
+
+    function showAddBookModal() {
+      addBookModal.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    }
+
+    function hideAddBookModal() {
+      addBookModal.style.display = 'none';
+      document.body.style.overflow = 'auto';
+    }
+
+    function showBatchUploadModal() {
+      batchUploadModal.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    }
+
+    function hideBatchUploadModal() {
+      batchUploadModal.style.display = 'none';
+      document.body.style.overflow = 'auto';
+    }
+
+    // Оқу терезесін ашу
+    async function openReader(id) {
+      const book = books.find(x => x.id == id);
+      if (!book) return;
+      
+      modalTitle.textContent = book.title;
+      modalMeta.textContent = `${book.author || 'Автор белгісіз'} • ${book.genre} • ${book.year}`;
+      readerArea.innerHTML = '<p>Жүктелуде...</p>';
+      
+      try {
+        if (book.type === 'text') {
+          const div = document.createElement('div');
+          div.className = 'book-content';
+          div.textContent = book.content;
+          readerArea.innerHTML = '';
+          readerArea.appendChild(div);
+        } else if (book.type === 'pdf') {
+          // Получаем файл из IndexedDB
+          const file = await getFile(book.id);
+          if (file) {
+            const blobUrl = URL.createObjectURL(file);
+            const iframe = document.createElement('iframe');
+            iframe.src = blobUrl;
+            iframe.className = 'pdf-viewer';
+            iframe.title = `${book.title} - PDF файл`;
+            readerArea.innerHTML = '';
+            readerArea.appendChild(iframe);
+            
+            // Сохраняем URL для очистки при закрытии
+            iframe.dataset.blobUrl = blobUrl;
+          } else {
+            readerArea.innerHTML = '<p>PDF файл табылмады</p>';
+          }
+        }
+      } catch (error) {
+        console.error('Error opening book:', error);
+        readerArea.innerHTML = '<p>Кітапты ашу кезінде қате орын алды</p>';
+      }
+      
+      downloadBtn.style.display = 'inline-block';
+      downloadBtn.onclick = () => downloadBook(book);
+      
+      showModal();
+    }
+
+    // Ақпарат терезесін ашу
+    function openInfo(id) {
+      const book = books.find(x => x.id == id);
+      if (!book) return;
+      
+      modalTitle.textContent = book.title;
+      modalMeta.textContent = `${book.author || 'Автор белгісіз'} • ${book.genre} • ${book.year}`;
+      
+      let fileInfo = '';
+      if (book.type === 'pdf' && book.fileName) {
+        fileInfo = `<p><strong>Файл атауы:</strong> ${book.fileName}</p>`;
+        if (book.fileSize) {
+          fileInfo += `<p><strong>Файл өлшемі:</strong> ${(book.fileSize / 1024 / 1024).toFixed(2)} MB</p>`;
+        }
+      }
+      
+      readerArea.innerHTML = `
+        <div style="padding:12px;background:#fbfcfe;border-radius:8px;margin-bottom:12px">
+          <p><strong>Кітап туралы қысқаша мәлімет:</strong></p>
+          <p>Бұл кітап ${book.genre} жанрына жатады, ${book.year} жылы жарық көрген.</p>
+          <p><strong>Түрі:</strong> ${book.type === 'pdf' ? 'PDF файл' : 'Мәтін'}</p>
+          ${fileInfo}
+        </div>
+      `;
+      
+      downloadBtn.style.display = 'inline-block';
+      downloadBtn.onclick = () => downloadBook(book);
+      
+      showModal();
+    }
+
+    // Кітапты жүктеп алу
+    async function downloadBook(book) {
+      try {
+        if (book.type === 'text') {
+          const blob = new Blob([book.content], { type: 'text/plain;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = (book.title.replace(/\s+/g, '_') || 'book') + '.txt';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 100);
+        } else if (book.type === 'pdf') {
+          const file = await getFile(book.id);
+          if (file) {
+            const url = URL.createObjectURL(file);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = (book.title.replace(/\s+/g, '_') || 'book') + '.pdf';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 100);
+          } else {
+            alert('PDF файл табылмады');
+          }
+        }
+      } catch (error) {
+        console.error('Error downloading book:', error);
+        alert('Жүктеп алу кезінде қате орын алды');
+      }
+    }
+
+    // Каталогты экспорттау
+    exportBtn.addEventListener('click', () => {
+      const booksToExport = books.map(book => {
+        const { id, ...bookData } = book;
+        return bookData;
+      });
+      
+      const dataStr = JSON.stringify(booksToExport, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'kitap_okiyk_catalog.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 100);
+    });
+
+    // Импорт данных
+    importBtn.addEventListener('click', importData);
+
+    // Очистка всех данных
+    clearAllBtn.addEventListener('click', clearAllData);
+
+    // Очистка Blob URL при закрытии модального окна
+    function cleanupBlobUrls() {
+      const iframe = readerArea.querySelector('iframe');
+      if (iframe && iframe.dataset.blobUrl) {
+        URL.revokeObjectURL(iframe.dataset.blobUrl);
+      }
+    }
+
+    // Оқиға тыңдаушылары
+    closeBtn.addEventListener('click', () => {
+      cleanupBlobUrls();
+      hideModal();
+    });
+    
+    closeBtn2.addEventListener('click', () => {
+      cleanupBlobUrls();
+      hideModal();
+    });
+    
+    closeAddBookBtn.addEventListener('click', hideAddBookModal);
+    cancelAddBookBtn.addEventListener('click', hideAddBookModal);
+    addBookBtn.addEventListener('click', showAddBookModal);
+    
+    closeBatchUploadBtn.addEventListener('click', hideBatchUploadModal);
+    cancelBatchUploadBtn.addEventListener('click', hideBatchUploadModal);
+    batchUploadBtn.addEventListener('click', showBatchUploadModal);
+    
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        cleanupBlobUrls();
+        hideModal();
+      }
+    });
+    
+    addBookModal.addEventListener('click', (e) => {
+      if (e.target === addBookModal) hideAddBookModal();
+    });
+    
+    batchUploadModal.addEventListener('click', (e) => {
+      if (e.target === batchUploadModal) hideBatchUploadModal();
+    });
+    
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (modal.style.display === 'flex') {
+          cleanupBlobUrls();
+          hideModal();
+        }
+        if (addBookModal.style.display === 'flex') hideAddBookModal();
+        if (batchUploadModal.style.display === 'flex') hideBatchUploadModal();
+      }
+    });
+
+    // Поиск и фильтрация - сбрасываем на первую страницу
+    searchInput.addEventListener('input', () => {
+      currentPage = 1;
+      renderCatalog();
+    });
+    
+    filterGenre.addEventListener('change', () => {
+      currentPage = 1;
+      renderCatalog();
+    });
+    
+    sortBy.addEventListener('change', () => {
+      currentPage = 1;
+      renderCatalog();
+    });
+
+    // Бастапқы инициализация
+    async function init() {
+      try {
+        await initDB();
+        initGenreSelect();
+        renderGenres();
+        renderCatalog();
+        console.log('Library system initialized successfully');
+      } catch (error) {
+        console.error('Error initializing library system:', error);
+        alert('Жүйені іске қосу кезінде қате орын алды');
+      }
+    }
+
+    // Глобал функциялар
+    window.removePdfFile = removePdfFile;
+    window.removeBatchFile = removeBatchFile;
+    window.openReader = openReader;
+    window.openInfo = openInfo;
+    window.deleteBook = deleteBook;
+
+    // Запуск инициализации
+    init();
+  </script>
+</body>
+</html>
